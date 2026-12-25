@@ -18,10 +18,9 @@ Left-click an enemy to target it. Right-click to target it and open the unit men
 
 ## Install
 
-1. On this page, choose **Code > Download ZIP** and extract it.
-2. Rename the extracted folder to `EnemyList`. The addon won't load under any other name.
-3. Move it to `World of Warcraft\_forever_\Interface\AddOns\`.
-4. Restart the game.
+1. Download `EnemyList.zip` from the [latest release](https://github.com/Nimmock/Enemy-List/releases/latest) and extract it.
+2. Move the `EnemyList` folder to `World of Warcraft\_forever_\Interface\AddOns\`.
+3. Restart the game.
 
 Turn on enemy nameplates. The addon can only see enemies that have one.
 
