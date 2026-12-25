@@ -86,7 +86,6 @@ function ns.CreateEntry(parent, sample)
     end
     entry.kill = ns.CreateKillMark(entry)
     entry.kill:SetFrameLevel(top:GetFrameLevel() + 1)
-    if not sample then ns.CreateHover(entry) end
     entry:Hide()
     return entry
 end
@@ -126,8 +125,6 @@ function ns.StyleEntry(entry)
     entry.highlight:SetPoint("BOTTOMLEFT", entry.container, -ns.Gutter(), 0)
     local r, g, b = ns.AccentColor("targetColor")
     entry.highlight:SetColorTexture(r, g, b, db.targetAlpha / 100)
-
-    if entry.hover then ns.StyleHover(entry) end
 
     ns.SetFont(entry.name, db.nameSize, "name")
     ns.SetFont(entry.level, db.nameSize, "level")

@@ -77,7 +77,6 @@ local function Release(unit)
     bound[unit] = nil
     entry:Hide()
     entry.unit = nil
-    entry.hover:SetAttribute("unit", nil)
     entry.container:SetUnit("none")
     free[#free + 1] = entry
 end
@@ -87,7 +86,6 @@ local function Bind(unit)
     entry.unit = unit
     bound[unit] = entry
     entry:Show()
-    entry.hover:SetAttribute("unit", unit)
     entry.container:SetUnit(unit)
     entry.container:UpdateAllAuras() -- SetUnit alone does nothing when a nameplate token is reused
 end
@@ -165,7 +163,6 @@ function ns.UpdateList()
     if WantsPreview() and not inCombat then
         for _, unit in ipairs(tokens) do Release(unit) end
         ShowPreview()
-        ns.UpdateClicks(0)
         return
     end
     for _, entry in ipairs(preview) do entry:Hide() end
@@ -198,7 +195,6 @@ function ns.UpdateList()
     local any = #fighting + #nearby > 0
     content:SetShown(any)
     if any then Stack(Entries(fighting, false), Entries(nearby, true)) end
-    ns.UpdateClicks(#fighting + #nearby)
 end
 
 -- Several events arrive per frame in a big pull; one update covers them all.
@@ -269,7 +265,7 @@ function ns.Refresh()
         restylePending = true
         return
     end
-    restylePending = InCombatLockdown() -- mouse settings are locked, so apply them after the fight
+    restylePending = false
     ns.RestyleDebuffs()
     local needed = ns.db.maxEnemies + (ns.db.nearby ~= "off" and ns.db.maxNearby or 0)
     while entries < needed do
@@ -406,7 +402,6 @@ local handlers = {
     end,
     PLAYER_REGEN_DISABLED = function()
         inCombat = true
-        ns.UpdateClicks(entries) -- the last moment before the game locks it
         QueueUpdate()
     end,
     PLAYER_REGEN_ENABLED = function()

@@ -20,8 +20,6 @@ This is an early version (0.1.0). Some of it has only been tested outside the ga
 - Nearby hostile enemies that haven't joined the fight, in their own section.
 - A mark on enemies that your damage over time effects should finish off. It can also appear on nameplates.
 
-Left-click an enemy to target it. Right-click to target it and open the unit menu, where you can set a raid mark.
-
 ## Install
 
 1. Download `EnemyList.zip` from the [latest release](https://github.com/Nimmock/Enemy-List/releases/latest) and extract it.

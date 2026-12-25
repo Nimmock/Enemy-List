@@ -13,7 +13,6 @@ Role.lua
 Quest.lua
 Roster.lua
 Debuffs.lua
-Clicks.lua
 Damage.lua
 Marks.lua
 Entry.lua

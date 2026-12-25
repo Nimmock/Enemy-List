@@ -42,7 +42,6 @@ ns.sections = {
     { name = "General", about = "The list itself, its text, background and spacing.", groups = {
         { "List", {
             { "locked", "Lock position", true, tip = "Unlock to drag the list and see sample enemies." },
-            { "clickable", "Click enemies to target them", true, tip = "Right-click also targets the enemy, and opens the game's unit menu, where you can mark it." },
             { "showTest", "Show test bars while locked", false, tip = "Shows the sample enemies outside combat, in place of nearby enemies, until you turn this off." },
             { "growUp", "Grow upwards", false },
             { "showMinimap", "Minimap button", true },
@@ -291,7 +290,7 @@ local function UpdateBlizzardStyle()
 end
 -- Choosing a style must not move, unlock or refilter the list.
 local KEEP = {
-    locked = true, clickable = true, showMinimap = true, growUp = true, maxEnemies = true, showNPCs = true, showPlayers = true,
+    locked = true, showMinimap = true, growUp = true, maxEnemies = true, showNPCs = true, showPlayers = true,
     playersFirst = true, alwaysTarget = true, nearby = true, maxNearby = true, nearbyLevels = true, ccSource = true, tauntSource = true,
     dotMode = true, threatRelevant = true, killList = true, killPlate = true, ccPlate = true,
 }

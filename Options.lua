@@ -567,6 +567,7 @@ local function DrawGameWindow()
     window.ClosePanelButton:SetScript("OnClick", function() window:Hide() end)
     local header = AddArt(window, "ARTWORK", "Options_CategoryHeader_1")
     header:SetPoint("TOPLEFT", 8, -44)
+    header:SetWidth(SIDEBAR) -- the artwork is wider and would cross the divider
     local name = AddText(window, 14, 1)
     name:SetPoint("LEFT", window, "TOPLEFT", 24, -60)
     name:SetText("Settings")
