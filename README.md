@@ -4,6 +4,10 @@ An addon for WoW: Forever, inspired by FFXIV's Enmity List interface.
 
 It lists every enemy fighting you in one movable panel. Each entry shows the enemy's name, level and health, with the debuffs on it underneath: your own damage over time effects, plus crowd control and taunts from anyone.
 
+<img src=".github/images/list.png" width="396" alt="Mockup of the list: three enemies in combat with health bars, debuff bars and time left, and one nearby enemy below">
+
+*The images on this page are mockups drawn from the addon's layout and colors, with stand-in spell icons. The game will look slightly different.*
+
 This is an early version (0.1.0). Some of it has only been tested outside the game, so expect a few rough edges.
 
 ## What it shows
@@ -37,6 +41,10 @@ The first time you log in, you choose between a flat modern look and one closer 
 The minimap button opens the settings too. Right-click it to lock or unlock the list.
 
 You can change sizes, spacing, fonts, textures, borders and every color. There are 15 color themes, including Dracula (the default), Nord, Gruvbox and Catppuccin. Your debuffs can also be colored by spell school.
+
+![Mockup of the list in three looks: spell school colors, the Nord theme with borders, and the Gruvbox theme with icons instead of bars](.github/images/styles.png)
+
+![Mockup of the Colors page in the settings window](.github/images/settings.png)
 
 ## Works with
 
