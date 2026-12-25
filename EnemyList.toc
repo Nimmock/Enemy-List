@@ -1,0 +1,23 @@
+## Interface: 16001
+## Title: Enemy List
+## Notes: Lists the enemies you are fighting, with your debuffs, crowd control and taunts on each.
+## Version: 0.1.0
+## IconTexture: Interface\AddOns\EnemyList\Media\logo.tga
+## SavedVariables: EnemyListDB
+## OptionalDeps: EllesmereUI, EllesmereUIBlizzardSkin, Questie
+
+Themes.lua
+Config.lua
+Spells.lua
+Role.lua
+Quest.lua
+Roster.lua
+Debuffs.lua
+Clicks.lua
+Damage.lua
+Marks.lua
+Entry.lua
+Core.lua
+Options.lua
+Minimap.lua
+Ellesmere.lua
