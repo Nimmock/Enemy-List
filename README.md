@@ -6,7 +6,7 @@ It lists every enemy fighting you in one movable panel. Each entry shows the ene
 
 <img src=".github/images/list.png" width="396" alt="Mockup of the list: three enemies in combat with health bars, debuff bars and time left, and one nearby enemy below">
 
-*The images on this page are mockups drawn from the addon's layout and colors, with stand-in spell icons. The game will look slightly different.*
+*The images on this page are mockups drawn from the addon's layout and colors, with stand-in artwork, icons and fonts. The game will look somewhat different.*
 
 This is an early version (0.1.0). Some of it has only been tested outside the game, so expect a few rough edges.
 
@@ -30,7 +30,14 @@ Turn on enemy nameplates. The addon can only see enemies that have one.
 
 ## Settings
 
-The first time you log in, you choose between a flat modern look and one closer to WoW's own. You can switch later.
+The first time you log in, you choose a style. You can switch later on the General page.
+
+- **Minimalist Modern:** flat bars and icons. This is the look in the image at the top.
+- **Forever Default:** made to match the game's own interface. It uses the game's nameplate and cast bar frames, fonts, raid markers and icons, and the settings window looks like the game's options.
+
+![Mockup of the Forever Default style in three setups: the default, spell school colors, and icons instead of bars](.github/images/forever.png)
+
+![Mockup of the General page of the settings window in the Forever Default style](.github/images/forever-settings.png)
 
 | Command | What it does |
 |---|---|
@@ -40,11 +47,11 @@ The first time you log in, you choose between a flat modern look and one closer 
 
 The minimap button opens the settings too. Right-click it to lock or unlock the list.
 
-You can change sizes, spacing, fonts, textures, borders and every color. There are 15 color themes, including Dracula (the default), Nord, Gruvbox and Catppuccin. Your debuffs can also be colored by spell school.
+You can change sizes, spacing, fonts, textures, frames, borders and every color. There are 15 color themes, including Dracula (the default), Nord, Gruvbox and Catppuccin. Your debuffs can also be colored by spell school.
 
-![Mockup of the list in three looks: spell school colors, the Nord theme with borders, and the Gruvbox theme with icons instead of bars](.github/images/styles.png)
+![Mockup of the Minimalist Modern style in three looks: spell school colors, the Nord theme with borders, and the Gruvbox theme with icons instead of bars](.github/images/styles.png)
 
-![Mockup of the Colors page in the settings window](.github/images/settings.png)
+![Mockup of the Colors page in the settings window, in the Minimalist Modern style](.github/images/settings.png)
 
 ## Works with
 

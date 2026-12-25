@@ -26,6 +26,7 @@ local function CreateWidgets(frame, kind, spell, class, school)
     local clip = CreateFrame("Frame", nil, frame)
     clip:SetAllPoints(frame)
     clip:SetClipsChildren(true)
+    w.clip = clip
     w.cooldown = CreateFrame("Cooldown", nil, clip, "CooldownFrameTemplate")
     w.cooldown:SetAllPoints(frame)
     w.cooldown:SetFrameLevel(w.bar:GetFrameLevel() + 1)
@@ -37,6 +38,12 @@ local function CreateWidgets(frame, kind, spell, class, school)
     local top = CreateFrame("Frame", nil, frame)
     top:SetAllPoints(frame)
     top:SetFrameLevel(w.bar:GetFrameLevel() + 2)
+    w.edge = top:CreateTexture(nil, "BORDER")
+    w.iconEdge = top:CreateTexture(nil, "BORDER")
+    w.iconEdge:SetAtlas("UI-HUD-CoolDownManager-IconOverlay")
+    w.mask = frame:CreateMaskTexture()
+    w.mask:SetAtlas("UI-HUD-CoolDownManager-Mask")
+    w.mask:SetAllPoints(w.icon)
     w.edges = ns.CreateBorder(top, "ARTWORK") -- over the expiring highlight, under the text
     w.name = top:CreateFontString(nil, "OVERLAY")
     w.name:SetWordWrap(false)
@@ -95,12 +102,21 @@ local function StyleWidgets(w)
     w.icon:SetAlpha(db.showIcons and 1 or 0)
 
     local left = bars and iconWidth + (iconWidth > 0 and db.spellIconSpacing or 0) or 0
-    w.back:SetShown(bars)
-    w.back:ClearAllPoints()
-    w.back:SetPoint("TOPLEFT", left, 0)
-    w.back:SetPoint("BOTTOMRIGHT")
+    -- The game's icons have rounded corners under their frame, which is drawn larger than the icon.
+    local framed = ns.GameFrames() and db.showIcons
+    w.iconEdge:SetShown(framed)
+    ns.Surround(w.iconEdge, w.icon, height * 0.2, height * 0.17, height * 0.2, height * 0.17)
+    if framed ~= (w.masked or false) then
+        w.masked = framed
+        if framed then w.icon:AddMaskTexture(w.mask) else w.icon:RemoveMaskTexture(w.mask) end
+    end
+
     local r, g, b = ns.Color("barBgColor")
-    w.back:SetColorTexture(r, g, b, db.barBgAlpha / 100)
+    ns.StyleTimerBar(w.back, w.edge, w.bar, r, g, b, db.barBgAlpha / 100)
+    w.back:SetShown(bars)
+    if not bars then w.edge:SetShown(false) end
+    -- The expiring highlight fills the clip frame. Between the game's frames, only the bar is tinted.
+    ns.Surround(w.clip, ns.GameFrames() and bars and w.bar or w.frame, 0, 0, 0, 0)
 
     w.bar:SetShown(bars)
     w.bar:ClearAllPoints()
@@ -115,7 +131,7 @@ local function StyleWidgets(w)
     w.cooldown:SetDrawSwipe(not bars and db.showIcons)
 
     for _, text in ipairs({ w.name, w.duration, w.stacks }) do
-        ns.SetFont(text, db.debuffTextSize)
+        ns.SetFont(text, db.debuffTextSize, text == w.name and "debuff" or "number")
         text:SetTextColor(ns.Color("debuffTextColor"))
         text:ClearAllPoints()
     end
@@ -376,7 +392,7 @@ function ns.CreatePreviewContainer(entry, sampleIndexes)
         w.bar:SetMinMaxValues(0, sample.lasts)
         w.bar:SetValue(sample.left)
         w.glow = w.name:GetParent():CreateTexture(nil, "BORDER") -- a cooldown frame hides itself when not running
-        w.glow:SetAllPoints(w.frame)
+        w.glow:SetAllPoints(w.clip)
         container.widgets[i] = w
     end
     return container

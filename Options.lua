@@ -9,12 +9,16 @@ local CELL_WIDTH, CELL_HEIGHT, HEADING_HEIGHT, FIRST_HEADING = 364, 42, 38, 26
 local CONTROL_WIDTH, MARGIN = 150, 12
 local window
 local pages = {}
+local game -- whether the window was made with the game's own artwork instead of flat controls
 local painters = {} -- functions that recolour the window; each gets the theme's accent, text and background colours
+
+local Rebuild
 
 function ns.RefreshOptions()
     if not window then return end
+    if game ~= ns.GameFrames() then return Rebuild() end
     -- The theme's own colours, so changing one of the list's colours does not change this window.
-    local theme = ns.ThemeColors(ns.db.theme)
+    local theme = ns.ThemeColors(game and "wow" or ns.db.theme)
     local accent = CreateColor(ns.ParseColor(theme.gcdColor))
     local text = CreateColor(ns.ParseColor(theme.debuffTextColor))
     local background = CreateColor(ns.ParseColor(theme.bgColor))
@@ -50,18 +54,32 @@ local function AddFill(parent, layer, r, g, b, a)
     return fill
 end
 
+-- A piece of the game's own artwork, in its own size unless it is anchored on two sides.
+local function AddArt(parent, layer, atlas)
+    local art = parent:CreateTexture(nil, layer)
+    art:SetAtlas(atlas, true)
+    return art
+end
+
 local function AddText(parent, size, opacity)
     local text = parent:CreateFontString(nil, "OVERLAY")
-    local path = ns.skin and ns.skin.GetFont()
+    local path = not game and ns.skin and ns.skin.GetFont()
     if not path or not text:SetFont(path, size, "") then text:SetFont(STANDARD_TEXT_FONT, size, "") end
     painters[#painters + 1] = function(_, color) text:SetTextColor(color.r, color.g, color.b, opacity) end
+    if game then text:SetShadowOffset(1, -1) end
     text:SetJustifyH("LEFT")
     return text
+end
+
+-- Text in the accent colour, which is the game's gold in its own frames.
+local function Accent(text)
+    painters[#painters + 1] = function(color) text:SetTextColor(color.r, color.g, color.b) end
 end
 
 -- A dark box with a thin light edge that brightens under the mouse.
 local function AddBox(frame)
     local edge = AddFill(frame, "BACKGROUND", 1, 1, 1, 0.14)
+    if game then edge:SetColorTexture(0.42, 0.34, 0.2) end
     edge:SetAllPoints()
     local fill = AddFill(frame, "BORDER", 0, 0, 0, 1)
     painters[#painters + 1] = function(_, _, color) fill:SetColorTexture(color.r, color.g, color.b) end
@@ -72,6 +90,13 @@ local function AddBox(frame)
 end
 
 local function AddButton(parent, width, onClick)
+    if game then
+        local red = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+        red:SetSize(width, 22)
+        red:SetScript("OnClick", onClick)
+        red.SetLabel = red.SetText
+        return red
+    end
     local button = CreateFrame("Button", nil, parent)
     button:SetSize(width, 26)
     AddBox(button)
@@ -87,6 +112,18 @@ end
 
 local function AddSwitch(cell, key)
     local switch = CreateFrame("CheckButton", nil, cell)
+    if game then
+        switch:SetSize(30, 29)
+        switch:SetPoint("RIGHT", -MARGIN, 0)
+        AddArt(switch, "ARTWORK", "checkbox-minimal"):SetPoint("CENTER")
+        local tick = AddArt(switch, "OVERLAY", "checkmark-minimal")
+        tick:SetPoint("CENTER")
+        switch:SetScript("OnClick", function(self) ns.SetOption(key, self:GetChecked() and true or false) end)
+        return function()
+            switch:SetChecked(ns.db[key])
+            tick:SetShown(ns.db[key])
+        end
+    end
     switch:SetSize(36, 18)
     switch:SetPoint("RIGHT", -MARGIN, 0)
     local track = AddFill(switch, "BACKGROUND", 1, 1, 1, 1)
@@ -127,17 +164,28 @@ local function AddSlider(cell, key, low, high, step)
     slider:SetMinMaxValues(low, high)
     slider:SetValueStep(step)
     slider:SetObeyStepOnDrag(true)
-    local track = AddFill(slider, "BACKGROUND", 1, 1, 1, 0.15)
-    track:SetPoint("LEFT")
-    track:SetPoint("RIGHT")
-    track:SetHeight(4)
-    local thumb = AddFill(slider, "OVERLAY", 1, 1, 1, 1)
-    thumb:SetSize(8, 14)
-    slider:SetThumbTexture(thumb)
-    local fill = AddFill(slider, "ARTWORK", 1, 1, 1, 1)
-    fill:SetHeight(4)
-    fill:SetPoint("LEFT")
-    fill:SetPoint("RIGHT", thumb, "LEFT")
+    local fill
+    if game then
+        local left, right = AddArt(slider, "BACKGROUND", "Minimal_SliderBar_Left"), AddArt(slider, "BACKGROUND", "Minimal_SliderBar_Right")
+        left:SetPoint("LEFT")
+        right:SetPoint("RIGHT")
+        local middle = AddArt(slider, "BACKGROUND", "_Minimal_SliderBar_Middle")
+        middle:SetPoint("LEFT", left, "RIGHT")
+        middle:SetPoint("RIGHT", right, "LEFT")
+        slider:SetThumbTexture(AddArt(slider, "OVERLAY", "Minimal_SliderBar_Button"))
+    else
+        local track = AddFill(slider, "BACKGROUND", 1, 1, 1, 0.15)
+        track:SetPoint("LEFT")
+        track:SetPoint("RIGHT")
+        track:SetHeight(4)
+        local thumb = AddFill(slider, "OVERLAY", 1, 1, 1, 1)
+        thumb:SetSize(8, 14)
+        slider:SetThumbTexture(thumb)
+        fill = AddFill(slider, "ARTWORK", 1, 1, 1, 1)
+        fill:SetHeight(4)
+        fill:SetPoint("LEFT")
+        fill:SetPoint("RIGHT", thumb, "LEFT")
+    end
 
     slider:SetScript("OnValueChanged", function(_, value, byUser)
         if byUser then
@@ -156,7 +204,7 @@ local function AddSlider(cell, key, low, high, step)
     box:SetScript("OnEditFocusLost", ShowValue)
     return function(r, g, b)
         slider:SetValue(ns.db[key])
-        fill:SetColorTexture(r, g, b)
+        if fill then fill:SetColorTexture(r, g, b) end
         if not box:HasFocus() then ShowValue() end
     end
 end
@@ -183,6 +231,11 @@ local function CreateMenu()
     local fill = AddFill(menu.box, "BORDER", 0, 0, 0, 1)
     fill:SetPoint("TOPLEFT", 1, -1)
     fill:SetPoint("BOTTOMRIGHT", -1, 1)
+    if game then
+        edge:Hide()
+        fill:Hide()
+        ns.Surround(AddArt(menu.box, "ARTWORK", "common-dropdown-bg"), menu.box, 10, 3, 10, 3)
+    end
 
     menu.rows = {}
     for i = 1, MENU_ROWS do
@@ -267,14 +320,21 @@ end
 
 local function AddDropdown(cell, key, info)
     local dropdown = CreateFrame("Button", nil, cell)
-    dropdown:SetSize(CONTROL_WIDTH, 22)
+    dropdown:SetSize(CONTROL_WIDTH, game and 25 or 22)
     dropdown:SetPoint("RIGHT", -MARGIN, 0)
-    AddBox(dropdown)
-    local arrow = dropdown:CreateTexture(nil, "OVERLAY")
-    arrow:SetTexture(ns.ICONS .. "down.tga")
-    arrow:SetSize(10, 10)
-    arrow:SetPoint("RIGHT", -6, 0)
-    painters[#painters + 1] = function(color) arrow:SetVertexColor(color.r, color.g, color.b) end
+    local arrow
+    if game then
+        ns.Surround(AddArt(dropdown, "BACKGROUND", "common-dropdown-textholder"), dropdown, 8, 7, 8, 9)
+        arrow = AddArt(dropdown, "OVERLAY", "common-dropdown-a-button")
+        arrow:SetPoint("RIGHT", 1, -3)
+    else
+        AddBox(dropdown)
+        arrow = dropdown:CreateTexture(nil, "OVERLAY")
+        arrow:SetTexture(ns.ICONS .. "down.tga")
+        arrow:SetSize(10, 10)
+        arrow:SetPoint("RIGHT", -6, 0)
+        painters[#painters + 1] = function(color) arrow:SetVertexColor(color.r, color.g, color.b) end
+    end
     local text = AddText(dropdown, 11, 0.9)
     text:SetPoint("LEFT", 8, 0)
     text:SetPoint("RIGHT", arrow, "LEFT", -4, 0)
@@ -311,8 +371,9 @@ local function AddColor(cell, key, info)
         sample:SetText("Abc")
     else
         sample = cell:CreateTexture(nil, "ARTWORK")
-        sample:SetTexture(info.icon and ns.ICONS .. info.icon .. ".tga" or ns.FLAT)
-        if info.icon then sample:SetSize(18, 18) else sample:SetSize(26, 8) end
+        local icon = not game and info.icon
+        sample:SetTexture(icon and ns.ICONS .. icon .. ".tga" or ns.FLAT)
+        if icon then sample:SetSize(18, 18) else sample:SetSize(26, 8) end
     end
     sample:SetPoint("CENTER", cell, "RIGHT", -MARGIN - 40 - 24, 0)
 
@@ -342,9 +403,10 @@ local function AddCell(page, info, column, y, shaded, tipsBelow)
     local cell = CreateFrame("Frame", nil, page.body)
     cell:SetSize(CELL_WIDTH, CELL_HEIGHT)
     cell:SetPoint("TOPLEFT", column * (CELL_WIDTH + 4), -y)
-    AddFill(cell, "BACKGROUND", 1, 1, 1, shaded and 0.06 or 0.03):SetAllPoints()
+    if not game then AddFill(cell, "BACKGROUND", 1, 1, 1, shaded and 0.06 or 0.03):SetAllPoints() end
 
     local text = AddText(cell, 12, 0.95)
+    if game then Accent(text) end
     text:SetWidth(CELL_WIDTH - CONTROL_WIDTH - MARGIN * 2 - 8)
     text:SetText(label)
     if info.tip and tipsBelow then
@@ -380,11 +442,11 @@ local function AddCell(page, info, column, y, shaded, tipsBelow)
 end
 
 local function AddHeading(page, title, y) -- y: where its rows start
-    local text = AddText(page.body, 13, 1)
+    local text = AddText(page.body, game and 15 or 13, 1)
     text:SetPoint("BOTTOMLEFT", page.body, "TOPLEFT", 2, -y + 9)
     text:SetText(title)
-    painters[#painters + 1] = function(color) text:SetTextColor(color.r, color.g, color.b) end
-    local rule = AddFill(page.body, "ARTWORK", 1, 1, 1, 0.12)
+    if not game then Accent(text) end
+    local rule = game and AddArt(page.body, "ARTWORK", "Options_HorizontalDivider") or AddFill(page.body, "ARTWORK", 1, 1, 1, 0.12)
     rule:SetHeight(1)
     rule:SetPoint("LEFT", text, "RIGHT", 10, 0)
     rule:SetPoint("RIGHT", page.body, "TOPRIGHT", 0, -y + 15)
@@ -400,15 +462,17 @@ local function AddReset(page, y)
     modern:SetLabel("Minimalist Modern")
     local blizzard = AddButton(page.body, 110, function() UseStyle("blizzard") end)
     blizzard:SetPoint("LEFT", modern, "RIGHT", 8, 0)
-    blizzard:SetLabel("WoW Default")
+    blizzard:SetLabel("Forever Default")
 end
 
 local function ShowPage(shown)
     for _, page in ipairs(pages) do
         page.scroll:SetShown(page == shown)
         page.selected:SetShown(page == shown)
-        page.label:SetAlpha(page == shown and 1 or 0.6)
+        page.label:SetAlpha((game or page == shown) and 1 or 0.6)
+        if game then page.label:SetTextColor(1, page == shown and 1 or 0.82, page == shown and 1 or 0) end
     end
+    window.page = shown.section.name
     window.title:SetText(shown.section.name)
     window.about:SetText(shown.section.about)
 end
@@ -416,19 +480,27 @@ end
 local function AddPage(section)
     local page = { section = section, refreshers = {} }
     local tab = CreateFrame("Button", nil, window)
-    tab:SetSize(SIDEBAR, 34)
-    tab:SetPoint("TOPLEFT", 0, -HEADER - #pages * 34)
+    local height = game and 24 or 34
+    tab:SetSize(SIDEBAR, height)
+    tab:SetPoint("TOPLEFT", game and 8 or 0, -HEADER - #pages * height)
     page.selected = CreateFrame("Frame", nil, tab)
     page.selected:SetAllPoints()
-    AddFill(page.selected, "BACKGROUND", 1, 1, 1, 0.08):SetAllPoints()
-    local strip = AddFill(page.selected, "ARTWORK", 1, 1, 1, 1)
-    strip:SetPoint("TOPLEFT")
-    strip:SetPoint("BOTTOMLEFT")
-    strip:SetWidth(3)
-    painters[#painters + 1] = function(color) strip:SetColorTexture(color.r, color.g, color.b) end
-    AddFill(tab, "HIGHLIGHT", 1, 1, 1, 0.05):SetAllPoints()
-    page.label = AddText(tab, 13, 1)
-    page.label:SetPoint("LEFT", 20, 0)
+    if game then
+        ns.Surround(AddArt(page.selected, "BACKGROUND", "Options_List_Active"), page.selected, 0, 0, 0, 0)
+        ns.Surround(AddArt(tab, "HIGHLIGHT", "Options_List_Hover"), tab, 0, 0, 0, 0)
+        page.label = tab:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+        page.label:SetPoint("LEFT", 30, 0)
+    else
+        AddFill(page.selected, "BACKGROUND", 1, 1, 1, 0.08):SetAllPoints()
+        local strip = AddFill(page.selected, "ARTWORK", 1, 1, 1, 1)
+        strip:SetPoint("TOPLEFT")
+        strip:SetPoint("BOTTOMLEFT")
+        strip:SetWidth(3)
+        painters[#painters + 1] = function(color) strip:SetColorTexture(color.r, color.g, color.b) end
+        AddFill(tab, "HIGHLIGHT", 1, 1, 1, 0.05):SetAllPoints()
+        page.label = AddText(tab, 13, 1)
+        page.label:SetPoint("LEFT", 20, 0)
+    end
     page.label:SetText(section.name)
     tab:SetScript("OnClick", function() ShowPage(page) end)
 
@@ -464,22 +536,8 @@ local function AddPage(section)
     page.body:SetSize(CELL_WIDTH * 2 + 4, y)
 end
 
-local function CreateWindow()
-    window = CreateFrame("Frame", "EnemyListOptions", UIParent)
-    window:SetSize(WIDTH, HEIGHT)
-    window:SetPoint("CENTER")
-    window:SetFrameStrata("HIGH")
-    window:SetToplevel(true)
-    window:SetClampedToScreen(true)
-    window:EnableMouse(true)
-    window:SetMovable(true)
-    window:RegisterForDrag("LeftButton")
-    window:SetScript("OnDragStart", window.StartMoving)
-    window:SetScript("OnDragStop", window.StopMovingOrSizing)
-    window:Hide()
-    UISpecialFrames[#UISpecialFrames + 1] = "EnemyListOptions" -- closes with Escape
-
-    -- Not EllesmereUI's window skin, which adds a texture and a shadow.
+-- The flat window. Not EllesmereUI's window skin, which adds a texture and a shadow.
+local function DrawFlatWindow()
     local fill = AddFill(window, "BACKGROUND", 0, 0, 0, 1)
     fill:SetAllPoints()
     painters[#painters + 1] = function(_, _, color) fill:SetColorTexture(color.r, color.g, color.b) end
@@ -494,28 +552,79 @@ local function CreateWindow()
     local name = AddText(window, 15, 1)
     name:SetPoint("LEFT", logo, "RIGHT", 10, 0)
     name:SetText("Enemy List")
-
-    window.title = AddText(window, 20, 1)
-    window.title:SetPoint("TOPLEFT", SIDEBAR + PAD, -PAD)
-    window.about = AddText(window, 12, 0.65)
-    window.about:SetPoint("TOPLEFT", SIDEBAR + PAD, -48)
     local close = CreateFrame("Button", nil, window, "UIPanelCloseButton")
     close:SetPoint("CENTER", window, "TOPRIGHT", -PAD - 4, -32)
     if ns.skin then ns.skin.CloseButton(close) end
-
-    CreateMenu()
-    for _, section in ipairs(ns.sections) do AddPage(section) end
-
     local rule = AddFill(window, "ARTWORK", 1, 1, 1, 0.08)
     rule:SetWidth(1)
     rule:SetPoint("TOPLEFT", SIDEBAR, 0)
     rule:SetPoint("BOTTOMLEFT", SIDEBAR, 0)
+end
+
+-- Laid out like the game's own options.
+local function DrawGameWindow()
+    window.NineSlice.Text:SetText("Enemy List")
+    window.ClosePanelButton:SetScript("OnClick", function() window:Hide() end)
+    local header = AddArt(window, "ARTWORK", "Options_CategoryHeader_1")
+    header:SetPoint("TOPLEFT", 8, -44)
+    local name = AddText(window, 14, 1)
+    name:SetPoint("LEFT", window, "TOPLEFT", 24, -60)
+    name:SetText("Settings")
+    local rule = AddFill(window, "ARTWORK", 0.42, 0.34, 0.2, 0.7)
+    rule:SetWidth(1)
+    rule:SetPoint("TOPLEFT", SIDEBAR + 11, -30)
+    rule:SetPoint("BOTTOMLEFT", SIDEBAR + 11, 10)
+end
+
+local function CreateWindow()
+    game = ns.GameFrames()
+    window = CreateFrame("Frame", "EnemyListOptions", UIParent, game and "SettingsFrameTemplate" or nil)
+    window:SetSize(WIDTH, HEIGHT)
+    window:SetPoint("CENTER")
+    window:SetFrameStrata("HIGH")
+    window:SetToplevel(true)
+    window:SetClampedToScreen(true)
+    window:EnableMouse(true)
+    window:SetMovable(true)
+    window:RegisterForDrag("LeftButton")
+    window:SetScript("OnDragStart", window.StartMoving)
+    window:SetScript("OnDragStop", window.StopMovingOrSizing)
+    window:Hide()
+    if game then DrawGameWindow() else DrawFlatWindow() end
+
+    window.title = AddText(window, game and 18 or 20, 1)
+    window.title:SetPoint("TOPLEFT", SIDEBAR + PAD, game and -34 or -PAD)
+    window.about = AddText(window, 12, 0.65)
+    window.about:SetPoint("TOPLEFT", SIDEBAR + PAD, game and -58 or -48)
+
+    CreateMenu()
+    for _, section in ipairs(ns.sections) do AddPage(section) end
+
     window.lock = AddButton(window, SIDEBAR - 40, function() ns.SetLocked(not ns.db.locked) end)
     window.lock:SetPoint("BOTTOMLEFT", 20, PAD)
 end
 
+-- shortcut: frames cannot be deleted, so each change of frame style leaves an unused window behind until the next
+-- reload; restyle in place if players switch often.
+function Rebuild()
+    local old = window
+    local point, _, relative, x, y = old:GetPoint()
+    local shown = old:IsShown()
+    old:Hide()
+    pages, painters = {}, {}
+    CreateWindow()
+    window:ClearAllPoints()
+    window:SetPoint(point, UIParent, relative, x, y)
+    for _, page in ipairs(pages) do
+        if page.section.name == old.page then ShowPage(page) end
+    end
+    window:SetShown(shown)
+    ns.RefreshOptions()
+end
+
 function ns.ToggleOptions()
     if not window then
+        UISpecialFrames[#UISpecialFrames + 1] = "EnemyListOptions" -- closes with Escape
         CreateWindow()
         ShowPage(pages[1])
     end
@@ -528,7 +637,7 @@ end
 StaticPopupDialogs.ENEMYLIST_STYLE = {
     text = "Enemy List\n\nChoose a style. You can change it at any time by typing /enemylist.",
     button1 = "Minimalist Modern",
-    button2 = "WoW Default",
+    button2 = "Forever Default",
     OnAccept = function() UseStyle("modern") end,
     OnCancel = function(_, _, reason)
         if reason == "clicked" then UseStyle("blizzard") end

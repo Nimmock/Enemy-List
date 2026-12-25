@@ -24,12 +24,15 @@ back.edges = ns.CreateBorder(back, "BORDER")
 local function CreateHeading(title)
     local heading = CreateFrame("Frame", nil, content, "DisableUntrustedLayoutScriptsTemplate")
     heading.title = title
+    heading.strip = heading:CreateTexture(nil, "BACKGROUND")
+    heading.strip:SetAtlas("UI-QuestTracker-Secondary-Objective-Header")
     heading.text = heading:CreateFontString(nil, "OVERLAY")
     return heading
 end
 local fightingHeading, nearbyHeading = CreateHeading("In Combat"), CreateHeading("Nearby")
 local gcd = CreateFrame("StatusBar", nil, content)
-gcd:SetStatusBarTexture(ns.FLAT)
+gcd.back = gcd:CreateTexture(nil, "BACKGROUND")
+gcd.edge = gcd:CreateTexture(nil, "OVERLAY")
 
 local plates, tokens = {}, {}
 for i = 1, MAX_PLATES do tokens[i] = "nameplate" .. i end
@@ -242,21 +245,27 @@ local function StyleList()
     back.fill:SetColorTexture(r, g, b, db.bgAlpha / 100)
     ns.StyleBorder(back.edges, back, db.showBorder, db.borderSize, "borderColor")
 
+    local game = ns.GameFrames()
     r, g, b = ns.Color("nearbyColor")
     for _, heading in ipairs({ fightingHeading, nearbyHeading }) do
+        heading.strip:SetShown(game)
+        heading.strip:SetPoint("TOPLEFT", ns.Gutter() - 6, 0)
+        heading.strip:SetPoint("BOTTOMRIGHT")
         heading.text:SetTextColor(r, g, b)
         heading.text:SetPoint("LEFT", ns.Gutter(), 0)
-        heading:SetSize(db.width, db.debuffTextSize + 4)
-        ns.SetFont(heading.text, db.debuffTextSize)
+        heading:SetSize(db.width, db.debuffTextSize + (game and 10 or 4))
+        ns.SetFont(heading.text, db.debuffTextSize + (game and 2 or 0), "title")
         heading.text:SetText(heading.title) -- here because text cannot be set before its font
     end
 
     gcd:SetShown(db.showGCD)
     gcd:SetHeight(db.gcdHeight)
+    gcd:SetStatusBarTexture(game and ns.GAME_BAR or ns.FLAT)
     gcd:SetStatusBarColor(ns.AccentColor("gcdColor"))
+    ns.StyleTimerBar(gcd.back, gcd.edge, gcd, 0, 0, 0, game and 1 or 0)
     gcd:ClearAllPoints()
-    local edge, inner, y = "BOTTOM", "TOP", 2
-    if db.growUp then edge, inner, y = "TOP", "BOTTOM", -2 end
+    local edge, inner, y = "BOTTOM", "TOP", game and 5 or 2
+    if db.growUp then edge, inner, y = "TOP", "BOTTOM", -y end
     gcd:SetPoint(edge .. "LEFT", content, inner .. "LEFT", 0, y)
     gcd:SetPoint(edge .. "RIGHT", content, inner .. "RIGHT", 0, y)
 

@@ -26,6 +26,9 @@ AddMark("Interface\\TargetingFrame\\UI-RaidTargetingIcon_1", "WoW: raid star")
 -- Only plain white images take a colour; tinting the game's own icons would muddy them.
 function ns.CanTint(path) return path == FLAT or path:sub(1, #ICONS) == ICONS end
 ns.ICONS = ICONS
+-- The game's own artwork, as Forever's nameplates, cast bars and quest tracker use it.
+ns.GAME_BAR = "UI-HUD-CoolDownManager-Bar"
+function ns.GameFrames() return ns.db.frames == "game" end
 ns.RAID_SHEETS = { flat = ICONS .. "raid.tga", blizzard = "Interface\\TargetingFrame\\UI-RaidTargetingIcons" }
 local CC_MARKS = { { "spell", "The spell's icon" } }
 for _, mark in ipairs(MARKS) do CC_MARKS[#CC_MARKS + 1] = mark end
@@ -43,6 +46,8 @@ ns.sections = {
             { "showTest", "Show test bars while locked", false, tip = "Shows the sample enemies outside combat, in place of nearby enemies, until you turn this off." },
             { "growUp", "Grow upwards", false },
             { "showMinimap", "Minimap button", true },
+            { "frames", "Frame style", "flat", choices = { { "flat", "Flat" }, { "game", "World of Warcraft" } },
+                tip = "World of Warcraft draws the list and this window with the game's own frames, and puts names inside the health bars." },
             { "width", "Width", 220, 120, 400, 5 },
             { "scale", "Scale %", 100, 50, 200, 5 },
         } },
@@ -103,14 +108,14 @@ ns.sections = {
             { "raidIcons", "Icon style", "flat", choices = { { "flat", "Flat" }, { "blizzard", "World of Warcraft" } } },
             { "showLevel", "Level text", true },
             { "showRaidIcon", "Raid icons", true },
-            { "showClassification", "Elite, rare and boss icons", true, tip = "Flat icons: a crown is elite, a gem is rare, a horned skull is a boss." },
+            { "showClassification", "Elite, rare and boss icons", true, tip = "Flat icons: a crown is elite, a gem is rare, a horned skull is a boss. World of Warcraft icons: the same as on the game's nameplates." },
             { "showSkull", "Skull for far higher levels", true },
             { "playerMarker", "Mark hostile players", true, tip = "A person in the flat icon style, crossed swords in the World of Warcraft style." },
             { "showQuest", "Mark enemies needed for quests", true,
                 tip = "An exclamation mark on enemies you still need to kill, or that drop an item you still need. Finds more of them with the Questie addon." },
         } },
         { "Threat, target and cooldown", {
-            { "showThreat", "Threat icons", true, tip = "Left of the name. Crosshair: attacking you. Warning sign: about to. Down arrow: low threat. The game may hide threat in dungeons." },
+            { "showThreat", "Threat icons", true, tip = "Left of the name. Crosshair: attacking you. Warning sign: about to. Down arrow: low threat. The World of Warcraft icon style uses the game's ping icons for these. The game may hide threat in dungeons." },
             { "threatRelevant", "Only in a group or with a pet", true, tip = "Alone, every enemy fighting you is attacking you." },
             { "targetAlpha", "Target highlight opacity", 0, 0, 100, 1 },
             { "showGCD", "Global cooldown bar", true },
@@ -265,11 +270,28 @@ end
 ns.styles = {
     modern = {},
     blizzard = {
-        theme = "wow", raidIcons = "blizzard", killIcon = BONE_SKULL,
-        followEUI = false, healthTexture = "Blizzard", barTexture = "Blizzard", healthHeight = 9,
-        bgAlpha = 70, showBorder = true, targetAlpha = 20, outline = "", nameSize = 12, entrySpacing = 4,
+        theme = "wow", raidIcons = "blizzard", killIcon = BONE_SKULL, frames = "game", followEUI = false,
+        healthTexture = "WoW Forever", barTexture = "WoW Forever", healthHeight = 18, width = 250, playerNameClass = false,
+        entrySpacing = 10, iconSpacing = 3, resourceSpacing = 6, headerSpacing = 9, debuffSpacing = 5, spellIconSpacing = 6, gcdHeight = 6,
     },
 }
+-- What the Forever Default style was in 0.1.0, where it differs from the defaults.
+local OLD_BLIZZARD = {
+    healthTexture = "Blizzard", barTexture = "Blizzard", healthHeight = 9, bgAlpha = 70, showBorder = true, targetAlpha = 20,
+    outline = "", entrySpacing = 4, theme = "wow", raidIcons = "blizzard", followEUI = false, killIcon = BONE_SKULL,
+    npcNameColor = "ffffd100", playerNameColor = "ffff8080", nearbyColor = "ffbfbfbf", npcHealthColor = "ff00b300",
+}
+-- Moves settings the player never changed to the new look.
+local function UpdateBlizzardStyle()
+    local db, style, colors = ns.db, ns.styles.blizzard, ns.ThemeColors("wow")
+    for key, default in pairs(ns.defaults) do
+        local old = OLD_BLIZZARD[key]
+        if old == nil then old = default end
+        local new = style[key]
+        if new == nil and OLD_BLIZZARD[key] ~= nil then new = colors[key] or default end
+        if new ~= nil and (db[key] == nil or db[key] == old) then db[key] = new end
+    end
+end
 -- Choosing a style must not move, unlock or refilter the list.
 local KEEP = {
     locked = true, clickable = true, showMinimap = true, growUp = true, maxEnemies = true, showNPCs = true, showPlayers = true,
@@ -300,6 +322,10 @@ function ns.LoadConfig()
         ns.MigrateColors()
         ns.db.version = 2
     end
+    if ns.db.version < 3 then
+        if ns.db.style == "blizzard" then UpdateBlizzardStyle() end
+        ns.db.version = 3
+    end
     local themed = ns.ThemeColors(ns.db.theme) -- so colours added by an update match the chosen theme
     for key, default in pairs(ns.defaults) do
         if type(ns.db[key]) ~= type(default) then ns.db[key] = themed[key] or default end
@@ -314,7 +340,7 @@ end
 
 ns.FLAT = FLAT
 local BUILT_IN = {
-    statusbar = { Flat = ns.FLAT, Blizzard = "Interface\\TargetingFrame\\UI-StatusBar" },
+    statusbar = { Flat = ns.FLAT, Blizzard = "Interface\\TargetingFrame\\UI-StatusBar", ["WoW Forever"] = ns.GAME_BAR },
     font = { Default = STANDARD_TEXT_FONT },
 }
 
@@ -368,11 +394,47 @@ function ns.StyleBorder(edges, frame, shown, size, colorKey)
     end
 end
 
-function ns.SetFont(fontString, size)
-    local path
+-- Anchors artwork around a frame, sticking out by the given distances.
+function ns.Surround(texture, frame, left, top, right, bottom)
+    texture:ClearAllPoints()
+    texture:SetPoint("TOPLEFT", frame, -left, top)
+    texture:SetPoint("BOTTOMRIGHT", frame, right, -bottom)
+end
+
+-- The background of a bar and, in the game's frames, the cast bar's metal edge.
+function ns.StyleTimerBar(back, edge, bar, r, g, b, a)
+    local game = ns.GameFrames()
+    edge:SetShown(game)
+    if game then
+        back:SetAtlas("ui-castingbar-background")
+        back:SetVertexColor(1, 1, 1, a)
+        ns.Surround(back, bar, 1, 1, 1, 1)
+        edge:SetAtlas("ui-castingbar-frame")
+        ns.Surround(edge, bar, 2, 2, 2, 2)
+    else
+        back:SetColorTexture(r, g, b, a)
+        back:SetVertexColor(1, 1, 1, 1)
+        back:SetTexCoord(0, 1, 0, 1)
+        ns.Surround(back, bar, 0, 0, 0, 0)
+    end
+end
+
+-- The fonts the game itself uses for the same kinds of text.
+local GAME_FONTS = {
+    name = "SystemFont_NamePlate_Outlined", level = "SystemFont_NamePlateLevel", debuff = "SystemFont_NamePlateCastBar",
+    number = "NumberFontNormal", title = "ObjectiveTrackerHeaderFont",
+}
+
+function ns.SetFont(fontString, size, kind)
+    local game, outline, path = ns.GameFrames(), ns.db.outline, nil
     if ns.skin and ns.db.followEUI then path = ns.skin.GetFont() end
+    if not path and game and ns.db.font == "Default" then path = (_G[GAME_FONTS[kind]] or GameFontNormal):GetFont() end
     path = path or ns.MediaPath("font", ns.db.font)
-    if not fontString:SetFont(path, size, ns.db.outline) then
-        fontString:SetFont(STANDARD_TEXT_FONT, size, ns.db.outline)
+    -- The quest tracker's titles have a shadow instead of an outline.
+    local shadow = game and kind == "title"
+    if shadow then outline = "" end
+    fontString:SetShadowOffset(shadow and 1 or 0, shadow and -1 or 0)
+    if not fontString:SetFont(path, size, outline) then
+        fontString:SetFont(STANDARD_TEXT_FONT, size, outline)
     end
 end

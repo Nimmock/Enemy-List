@@ -35,10 +35,10 @@ local ROLES = {
     playerIconColor = PINK, eliteColor = YELLOW, rareColor = CYAN, bossColor = ORANGE, questColor = YELLOW,
 }
 
--- The colours of the WoW Default style.
+-- The colours of the Forever Default style.
 local WOW = {
-    npcNameColor = "ffffd100", playerNameColor = "ffff8080", debuffTextColor = "ffffffff", nearbyColor = "ffbfbfbf",
-    npcHealthColor = "ff00b300", playerHealthColor = "ffd84f9a", healthBgColor = "ff000000",
+    npcNameColor = "ffffffff", playerNameColor = "ffffffff", debuffTextColor = "ffffffff", nearbyColor = "ffffd100",
+    npcHealthColor = "ffe01010", playerHealthColor = "ffd84f9a", healthBgColor = "ff000000",
     dotColor = "ff8a63c9", ccColor = "ff4f9fd8", ccNpcColor = "ff8c8c8c", tauntColor = "ffd8a13f", barBgColor = "ff000000", tickColor = "ff000000",
     threatHighColor = "ffff6b57", threatMidColor = "ffffc457", threatLowColor = "ff9fd37a", expireColor = "ffff4040",
     targetColor = "ffffd100", gcdColor = "ffffd100", killColor = "ffffffff", ccPlateColor = "ffffffff",
@@ -92,6 +92,7 @@ end
 -- Version 1 saved its defaults, so those still at the old value move to the new look. Changed ones are kept.
 local OLD_DEFAULTS = {
     npcNameColor = "ffffffff", npcHealthColor = "ffc4574c", targetColor = "ffffffff", gcdColor = "ffdca77f",
+    playerNameColor = "ffff8080", nearbyColor = "ffbfbfbf",
     killIcon = "Interface\\Icons\\INV_Misc_Bone_HumanSkull_01",
 }
 for key, color in pairs(WOW) do OLD_DEFAULTS[key] = OLD_DEFAULTS[key] or color end
