@@ -55,3 +55,7 @@ WoW: Forever hides debuff details, health values and some other combat informati
 - The "will die" mark is an estimate based on your casts and their descriptions. It needs the English client, ignores critical ticks and rogue poisons, and can show up late.
 - Class and school colors come mostly from a list of known spells. A spell that isn't on it may get a general color.
 - Most changes to how debuffs look apply after combat.
+
+## License
+
+[GPL v3](LICENSE). You can use, change and share this addon, but versions you share must stay open source under the same license.
