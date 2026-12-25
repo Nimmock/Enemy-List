@@ -19,7 +19,7 @@ function ns.RefreshOptions()
     if game ~= ns.GameFrames() then return Rebuild() end
     -- The theme's own colours, so changing one of the list's colours does not change this window.
     local theme = ns.ThemeColors(game and "wow" or ns.db.theme)
-    local accent = CreateColor(ns.ParseColor(theme.gcdColor))
+    local accent = CreateColor(ns.ParseColor(theme.targetColor))
     local text = CreateColor(ns.ParseColor(theme.debuffTextColor))
     local background = CreateColor(ns.ParseColor(theme.bgColor))
     for _, paint in ipairs(painters) do paint(accent, text, background) end
@@ -457,9 +457,9 @@ local function AddReset(page, y)
     local text = AddText(page.body, 12, 0.95)
     text:SetPoint("LEFT", page.body, "TOPLEFT", MARGIN, -y - CELL_HEIGHT / 2)
     text:SetText("Reset look and colors to:")
-    local modern = AddButton(page.body, 140, function() UseStyle("modern") end)
+    local modern = AddButton(page.body, 110, function() UseStyle("modern") end)
     modern:SetPoint("LEFT", text, "RIGHT", 12, 0)
-    modern:SetLabel("Minimalist Modern")
+    modern:SetLabel("Minimal")
     local blizzard = AddButton(page.body, 110, function() UseStyle("blizzard") end)
     blizzard:SetPoint("LEFT", modern, "RIGHT", 8, 0)
     blizzard:SetLabel("Forever Default")
@@ -636,7 +636,7 @@ end
 
 StaticPopupDialogs.ENEMYLIST_STYLE = {
     text = "Enemy List\n\nChoose a style. You can change it at any time by typing /enemylist.",
-    button1 = "Minimalist Modern",
+    button1 = "Minimal",
     button2 = "Forever Default",
     OnAccept = function() UseStyle("modern") end,
     OnCancel = function(_, _, reason)

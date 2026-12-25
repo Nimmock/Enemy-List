@@ -4,9 +4,11 @@ An addon for WoW: Forever, inspired by FFXIV's Enmity List interface.
 
 It lists every enemy fighting you in one movable panel. Each entry shows the enemy's name, level and health, with the debuffs on it underneath: your own damage over time effects, plus crowd control and taunts from anyone.
 
-<img src=".github/images/list.png" width="396" alt="Mockup of the list: three enemies in combat with health bars, debuff bars and time left, and one nearby enemy below">
+| Minimal | Forever Default |
+|---|---|
+| <img src=".github/images/minimal.webp" width="380" alt="The list in the Minimal style: three enemies in combat with flat health bars, debuff bars and time left, and one nearby enemy below"> | <img src=".github/images/forever.webp" width="380" alt="The same list in the Forever Default style, with the game's own metal frames, level boxes and icons"> |
 
-*The images on this page are mockups drawn from the addon's layout and colors, with stand-in artwork, icons and fonts. The game will look somewhat different.*
+*Screenshots of the addon's sample enemies, taken with EllesmereUI installed. The text may use a different font in your game.*
 
 This is an early version (0.1.0). Some of it has only been tested outside the game, so expect a few rough edges.
 
@@ -32,12 +34,8 @@ Turn on enemy nameplates. The addon can only see enemies that have one.
 
 The first time you log in, you choose a style. You can switch later on the General page.
 
-- **Minimalist Modern:** flat bars and icons. This is the look in the image at the top.
+- **Minimal:** flat bars and icons on a transparent background.
 - **Forever Default:** made to match the game's own interface. It uses the game's nameplate and cast bar frames, fonts, raid markers and icons, and the settings window looks like the game's options.
-
-![Mockup of the Forever Default style in three setups: the default, spell school colors, and icons instead of bars](.github/images/forever.png)
-
-![Mockup of the General page of the settings window in the Forever Default style](.github/images/forever-settings.png)
 
 | Command | What it does |
 |---|---|
@@ -49,9 +47,9 @@ The minimap button opens the settings too. Right-click it to lock or unlock the 
 
 You can change sizes, spacing, fonts, textures, frames, borders and every color. There are 15 color themes, including Dracula (the default), Nord, Gruvbox and Catppuccin. Your debuffs can also be colored by spell school.
 
-![Mockup of the Minimalist Modern style in three looks: spell school colors, the Nord theme with borders, and the Gruvbox theme with icons instead of bars](.github/images/styles.png)
+![The Colors page of the settings window in the Minimal style](.github/images/minimal-settings.webp)
 
-![Mockup of the Colors page in the settings window, in the Minimalist Modern style](.github/images/settings.png)
+![The Colors page of the settings window in the Forever Default style](.github/images/forever-settings.webp)
 
 ## Works with
 

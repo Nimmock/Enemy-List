@@ -28,7 +28,7 @@ local ROLES = {
     npcHealthColor = RED, playerHealthColor = PINK, healthBgColor = BACKGROUND,
     dotColor = PURPLE, ccColor = CYAN, ccNpcColor = MUTED, tauntColor = ORANGE, barBgColor = BACKGROUND, tickColor = BACKGROUND,
     threatHighColor = RED, threatMidColor = YELLOW, threatLowColor = GREEN, expireColor = RED,
-    targetColor = PURPLE, gcdColor = PURPLE, killColor = RED, ccPlateColor = CYAN,
+    targetColor = PURPLE, killColor = RED, ccPlateColor = CYAN,
     schoolPhysicalColor = RED, schoolHolyColor = YELLOW, schoolFireColor = ORANGE, schoolNatureColor = GREEN,
     schoolFrostColor = CYAN, schoolShadowColor = PURPLE, schoolArcaneColor = PINK,
     bgColor = BACKGROUND, borderColor = MUTED, healthBorderColor = MUTED, barBorderColor = MUTED,
@@ -41,7 +41,7 @@ local WOW = {
     npcHealthColor = "ffe01010", playerHealthColor = "ffd84f9a", healthBgColor = "ff000000",
     dotColor = "ff8a63c9", ccColor = "ff4f9fd8", ccNpcColor = "ff8c8c8c", tauntColor = "ffd8a13f", barBgColor = "ff000000", tickColor = "ff000000",
     threatHighColor = "ffff6b57", threatMidColor = "ffffc457", threatLowColor = "ff9fd37a", expireColor = "ffff4040",
-    targetColor = "ffffd100", gcdColor = "ffffd100", killColor = "ffffffff", ccPlateColor = "ffffffff",
+    targetColor = "ffffd100", killColor = "ffffffff", ccPlateColor = "ffffffff",
     schoolPhysicalColor = "ffffff00", schoolHolyColor = "ffffe680", schoolFireColor = "ffff8000", schoolNatureColor = "ff4dff4d",
     schoolFrostColor = "ff80ffff", schoolShadowColor = "ff8080ff", schoolArcaneColor = "ffff80ff",
     bgColor = "ff000000", borderColor = "ff8a6d3b", healthBorderColor = "ff8a6d3b", barBorderColor = "ff8a6d3b",
@@ -91,7 +91,7 @@ end
 
 -- Version 1 saved its defaults, so those still at the old value move to the new look. Changed ones are kept.
 local OLD_DEFAULTS = {
-    npcNameColor = "ffffffff", npcHealthColor = "ffc4574c", targetColor = "ffffffff", gcdColor = "ffdca77f",
+    npcNameColor = "ffffffff", npcHealthColor = "ffc4574c", targetColor = "ffffffff",
     playerNameColor = "ffff8080", nearbyColor = "ffbfbfbf",
     killIcon = "Interface\\Icons\\INV_Misc_Bone_HumanSkull_01",
 }

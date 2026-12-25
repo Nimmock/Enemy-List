@@ -1,6 +1,5 @@
 local _, ns = ...
 
-local GCD_SPELL = 29515 -- the spell that reports the global cooldown on Forever
 local MAX_PLATES = 40
 
 local SAMPLES = {
@@ -30,9 +29,6 @@ local function CreateHeading(title)
     return heading
 end
 local fightingHeading, nearbyHeading = CreateHeading("In Combat"), CreateHeading("Nearby")
-local gcd = CreateFrame("StatusBar", nil, content)
-gcd.back = gcd:CreateTexture(nil, "BACKGROUND")
-gcd.edge = gcd:CreateTexture(nil, "OVERLAY")
 
 local plates, tokens = {}, {}
 for i = 1, MAX_PLATES do tokens[i] = "nameplate" .. i end
@@ -258,19 +254,9 @@ local function StyleList()
         heading.text:SetText(heading.title) -- here because text cannot be set before its font
     end
 
-    gcd:SetShown(db.showGCD)
-    gcd:SetHeight(db.gcdHeight)
-    gcd:SetStatusBarTexture(game and ns.GAME_BAR or ns.FLAT)
-    gcd:SetStatusBarColor(ns.AccentColor("gcdColor"))
-    ns.StyleTimerBar(gcd.back, gcd.edge, gcd, 0, 0, 0, game and 1 or 0)
-    gcd:ClearAllPoints()
-    local edge, inner, y = "BOTTOM", "TOP", game and 5 or 2
-    if db.growUp then edge, inner, y = "TOP", "BOTTOM", -y end
-    gcd:SetPoint(edge .. "LEFT", content, inner .. "LEFT", 0, y)
-    gcd:SetPoint(edge .. "RIGHT", content, inner .. "RIGHT", 0, y)
-
-    -- On the side the list does not grow towards, clear of the global cooldown bar.
-    y = (8 + db.gcdHeight * scale) * (db.growUp and -1 or 1)
+    -- On the side the list does not grow towards.
+    local edge, inner, y = "BOTTOM", "TOP", 8
+    if db.growUp then edge, inner, y = "TOP", "BOTTOM", -8 end
     ns.handle:ClearAllPoints()
     ns.handle:SetPoint(edge .. "LEFT", list, inner .. "LEFT", 0, y)
     ns.handle:SetPoint(edge .. "RIGHT", list, inner .. "RIGHT", 0, y)
@@ -428,12 +414,6 @@ local handlers = {
         ns.ForgetFinished()
         QueueUpdate()
         RetryRefresh()
-    end,
-    SPELL_UPDATE_COOLDOWN = function()
-        local duration = ns.db.showGCD and C_Spell.GetSpellCooldownDuration(GCD_SPELL)
-        if duration then
-            gcd:SetTimerDuration(duration, Enum.StatusBarInterpolation.Immediate, Enum.StatusBarTimerDirection.RemainingTime)
-        end
     end,
     SPELLS_CHANGED = function()
         CheckTickLengths()

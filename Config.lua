@@ -56,8 +56,8 @@ ns.sections = {
             { "font", "Font", "Default", media = "font" },
             { "nameSize", "Enemy name size", 12, 7, 30, 1 },
             { "debuffTextSize", "Debuff text size", 10, 6, 30, 1 },
-            { "outline", "Text outline", "OUTLINE",
-                choices = { { "", "None" }, { "OUTLINE", "Thin" }, { "THICKOUTLINE", "Thick" } } },
+            { "outline", "Text outline", "",
+                choices = { { "", "None, with shadow" }, { "OUTLINE", "Thin" }, { "THICKOUTLINE", "Thick" } } },
         } },
         { "Background", {
             { "bgAlpha", "Background opacity", 0, 0, 100, 5 },
@@ -65,7 +65,7 @@ ns.sections = {
             { "borderSize", "Border size", 1, 1, 5, 1 },
         } },
         { "Spacing", {
-            { "entrySpacing", "Between enemies", 6, 0, 30, 1 },
+            { "entrySpacing", "Between enemies", 14, 0, 30, 1 },
             { "threatSpacing", "Threat icon to name", 6, 0, 30, 1 },
             { "iconSpacing", "Between icons, name and level", 6, 0, 30, 1 },
             { "nameSpacing", "Name to health bar", 4, 0, 30, 1 },
@@ -114,12 +114,10 @@ ns.sections = {
             { "showQuest", "Mark enemies needed for quests", true,
                 tip = "An exclamation mark on enemies you still need to kill, or that drop an item you still need. Finds more of them with the Questie addon." },
         } },
-        { "Threat, target and cooldown", {
+        { "Threat and target", {
             { "showThreat", "Threat icons", true, tip = "Left of the name. Crosshair: attacking you. Warning sign: about to. Down arrow: low threat. The World of Warcraft icon style uses the game's ping icons for these. The game may hide threat in dungeons." },
             { "threatRelevant", "Only in a group or with a pet", true, tip = "Alone, every enemy fighting you is attacking you." },
             { "targetAlpha", "Target highlight opacity", 0, 0, 100, 1 },
-            { "showGCD", "Global cooldown bar", true },
-            { "gcdHeight", "Global cooldown height", 2, 1, 12, 1 },
         } },
     } },
     { name = "Debuffs", about = "The bars or icons under each enemy.", groups = {
@@ -187,7 +185,7 @@ ns.sections = {
     { name = "Colors", about = "Every color of the list. A theme sets them all, and you can then change any of them.", groups = {
         { "Theme", {
             { "theme", "Color theme", "dracula", choices = ns.themes, tip = "Sets all but the class colors" },
-            { "euiAccent", "Use EllesmereUI's accent", false, ellesmere = true, tip = "For the target highlight and cooldown bar" },
+            { "euiAccent", "Use EllesmereUI's accent", false, ellesmere = true, tip = "For the target highlight" },
         } },
         { "Crowd control bars", {
             { "ccClass", "Use class colors", true, tip = "Colored by the class or pet that cast it" },
@@ -234,7 +232,6 @@ ns.sections = {
         } },
         { "Highlight, cooldown and background", {
             { "targetColor", "Target highlight", COLORS.targetColor, sample = "bar", tip = "Behind your target. Opacity: Enemies page" },
-            { "gcdColor", "Global cooldown bar", COLORS.gcdColor, sample = "bar", tip = "The thin bar at the edge of the list" },
             { "bgColor", "List background", COLORS.bgColor, sample = "bar", tip = "Opacity: General page" },
             { "borderColor", "List border", COLORS.borderColor, sample = "bar", tip = "Turn it on: General page" },
         } },
@@ -268,11 +265,11 @@ end
 
 -- A style is only its differences from the defaults; choosing one resets every other look setting.
 ns.styles = {
-    modern = {},
+    modern = {}, -- shown as "Minimal"; the key is in saved settings
     blizzard = {
-        theme = "wow", raidIcons = "blizzard", killIcon = BONE_SKULL, frames = "game", followEUI = false,
+        theme = "wow", raidIcons = "blizzard", killIcon = BONE_SKULL, frames = "game", followEUI = false, outline = "OUTLINE",
         healthTexture = "WoW Forever", barTexture = "WoW Forever", healthHeight = 18, width = 250, playerNameClass = false,
-        entrySpacing = 10, iconSpacing = 3, resourceSpacing = 6, headerSpacing = 9, debuffSpacing = 5, spellIconSpacing = 6, gcdHeight = 6,
+        entrySpacing = 24, iconSpacing = 5, resourceSpacing = 7, headerSpacing = 10, debuffSpacing = 8, spellIconSpacing = 6,
     },
 }
 -- What the Forever Default style was in 0.1.0, where it differs from the defaults.
@@ -325,6 +322,34 @@ function ns.LoadConfig()
     if ns.db.version < 3 then
         if ns.db.style == "blizzard" then UpdateBlizzardStyle() end
         ns.db.version = 3
+    end
+    if ns.db.version < 4 then
+        -- The Forever Default style was more tightly spaced at first.
+        local old = { entrySpacing = 10, iconSpacing = 3, resourceSpacing = 6, headerSpacing = 9, debuffSpacing = 5 }
+        for key, value in pairs(ns.db.style == "blizzard" and old or {}) do
+            if ns.db[key] == value then ns.db[key] = ns.styles.blizzard[key] end
+        end
+        ns.db.version = 4
+    end
+    if ns.db.version < 5 then
+        if ns.db.style ~= "blizzard" and ns.db.entrySpacing == 6 then ns.db.entrySpacing = 14 end -- the first default
+        ns.db.version = 5
+    end
+    if ns.db.version < 6 then
+        if ns.db.style ~= "blizzard" and ns.db.outline == "OUTLINE" then ns.db.outline = "" end -- the first default
+        ns.db.version = 6
+    end
+    if ns.db.version < 7 then
+        -- Debuffs were almost as far from their own enemy as from the next one.
+        if ns.db.style == "blizzard" then
+            if ns.db.entrySpacing == 15 then ns.db.entrySpacing = 24 end
+            if ns.db.headerSpacing == 12 then ns.db.headerSpacing = 10 end
+        end
+        ns.db.version = 7
+    end
+    if ns.db.version < 8 then
+        ns.db.showGCD, ns.db.gcdHeight, ns.db.gcdColor = nil, nil, nil -- the global cooldown bar was removed
+        ns.db.version = 8
     end
     local themed = ns.ThemeColors(ns.db.theme) -- so colours added by an update match the chosen theme
     for key, default in pairs(ns.defaults) do
@@ -431,9 +456,10 @@ function ns.SetFont(fontString, size, kind)
     if not path and game and ns.db.font == "Default" then path = (_G[GAME_FONTS[kind]] or GameFontNormal):GetFont() end
     path = path or ns.MediaPath("font", ns.db.font)
     -- The quest tracker's titles have a shadow instead of an outline.
-    local shadow = game and kind == "title"
-    if shadow then outline = "" end
-    fontString:SetShadowOffset(shadow and 1 or 0, shadow and -1 or 0)
+    if game and kind == "title" then outline = "" end
+    local offset = outline == "" and 1 or 0
+    fontString:SetShadowColor(0, 0, 0, 1)
+    fontString:SetShadowOffset(offset, -offset)
     if not fontString:SetFont(path, size, outline) then
         fontString:SetFont(STANDARD_TEXT_FONT, size, outline)
     end
